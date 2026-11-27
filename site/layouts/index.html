@@ -2,8 +2,13 @@
 <h1>JudaicaLink Mannheim</h1>
 {{ .Content }}
 
+<h2>Editions</h2>
+<p class="jl-meta">Sources preserved on the platform, each in its own design.</p>
+{{ partial "showcase-cards.html" "edition" }}
+
 <h2>Showcases</h2>
-{{ partial "showcase-cards.html" . }}
+<p class="jl-meta">Views across the data of JudaicaLink.</p>
+{{ partial "showcase-cards.html" "showcase" }}
 
 <h2>The knowledge graph</h2>
 <ul class="jl-cards">

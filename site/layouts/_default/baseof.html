@@ -6,6 +6,8 @@
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
 {{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}
 <link rel="stylesheet" href="/kit/1/jl.css">
+<link rel="stylesheet" href="/kit/1/feedback.css">
+<script src="/kit/1/feedback.js" defer></script>
 {{ block "head" . }}{{ end }}
 </head>
 <body>

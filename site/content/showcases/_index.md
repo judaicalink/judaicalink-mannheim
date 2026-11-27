@@ -1,6 +1,6 @@
 ---
-title: Showcases
+title: Editions and showcases
 ---
 
-Demonstrators, apps in development, and the showcases of research publications. Each has its own repository; a
+Editions preserve a source in its own design; showcases are demonstrators, apps in development, and the showcases of research publications. Each has its own repository; a
 showcase that accompanies a publication keeps the results it was made with and names the data versions it used.

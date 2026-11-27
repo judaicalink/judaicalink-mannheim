@@ -1,0 +1,160 @@
+/* The platform bar and dock (kit 1), inside the shadow root of <jl-bar>: nothing here reaches the page and nothing of
+   the page reaches here, except the custom properties --jl-bar-bg, --jl-bar-fg, --jl-bar-muted, --jl-bar-line,
+   --jl-bar-accent (the bar's colours, set by a page that wants the bar in its own colours). */
+:host {
+  --fg: var(--jl-bar-fg, #1d1d1f); --muted: var(--jl-bar-muted, #5b5b66); --line: var(--jl-bar-line, #d8d8de);
+  --bg: var(--jl-bar-bg, #ffffff); --accent: var(--jl-bar-accent, #1f4e8c); --panel: var(--jl-bar-bg, #ffffff);
+  --hover: rgba(0, 0, 0, .045); --shade: rgba(10, 10, 12, .38);
+  all: initial; display: block; position: relative; z-index: 1000; color: var(--fg);
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    --fg: var(--jl-bar-fg, #e8e8ec); --muted: var(--jl-bar-muted, #a2a2ad); --line: var(--jl-bar-line, #3a3a42);
+    --bg: var(--jl-bar-bg, #16161a); --accent: var(--jl-bar-accent, #8db4ec); --panel: var(--jl-bar-bg, #1c1d22);
+    --hover: rgba(255, 255, 255, .06); --shade: rgba(0, 0, 0, .5);
+  }
+  .brand img { filter: invert(1) hue-rotate(180deg); }
+}
+/* the dock: the pill is the opposite of the page's scheme (dark on a light page, light on a dark one), so that it
+   stands out; the menu it opens is the bar's menu, in the page's scheme. Top right, where the bar has its menu. */
+:host([data-mode="dock"]) {
+  --pill: #18181b; --pill-fg: #f3f3f5; --pill-muted: #a8a8b2; --pill-accent: #a9c7ff; --ring: rgba(255, 255, 255, .28); --halo: rgba(255, 255, 255, .35);
+  position: fixed; z-index: 2147483000;
+  top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) { :host([data-mode="dock"]) { --pill: #ffffff; --pill-fg: #141416; --pill-muted: #5d5d68; --pill-accent: #1f4e8c; --ring: rgba(0, 0, 0, .3); --halo: rgba(0, 0, 0, .25); } }
+
+*, *::before, *::after { box-sizing: border-box; }
+a { color: var(--fg); text-decoration: none; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h2, p { margin: 0; }
+.link { all: unset; cursor: pointer; color: inherit; }
+.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- the bar (showcases and the platform's own pages) ---- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 60px; padding: 8px 16px;
+       background: var(--bg); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; margin-right: auto; }
+.brand img { height: 40px; width: auto; display: block; }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.nav > a, .nav > .link, .dd summary { padding: 6px 0; cursor: pointer; }
+.nav > a:hover, .nav > .link:hover, .dd summary:hover, .dd-panel a:hover { color: var(--accent); }
+.production { color: var(--muted); font-size: 13px; }
+.nav .production { border-left: 1px solid var(--line); padding-left: 16px; }
+.dd { position: relative; }
+.dd summary { list-style: none; }
+.dd summary::-webkit-details-marker { display: none; }
+.dd summary::after { content: " ▾"; font-size: 11px; color: var(--muted); }
+.dd-panel { position: absolute; top: 100%; left: -12px; min-width: 260px; padding: 6px 0; background: var(--bg);
+            border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, .12); }
+.dd-panel a { display: block; padding: 7px 14px; }
+.dd-panel .all { border-top: 1px solid var(--line); margin-top: 4px; color: var(--muted); }
+.menu-button { all: unset; display: none; cursor: pointer; padding: 6px 12px; border: 1px solid var(--line);
+               border-radius: 6px; font-size: 14px; }
+@media (max-width: 760px) {
+  .nav { display: none; }
+  .menu-button { display: block; }
+}
+
+/* ---- the dock (editions) ----
+   A circle with the mark; on every page load it opens to "JudaicaLink Editions" and closes again (and opens on hover
+   or focus). Opaque and without backdrop-filter (a blur behind a fixed element lags behind the page while
+   scrolling); a light ring and a halo keep it apart from any content under it. --w is the width of the label,
+   measured by bar.js, so that the curves run over the real distance. */
+.pill { all: unset; box-sizing: border-box; position: relative; z-index: 2; display: flex; align-items: center; height: 46px;
+        min-width: 46px; padding: 0 11.5px; border-radius: 23px; cursor: pointer; background: var(--pill); color: var(--pill-fg);
+        font: 600 14.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em;
+        box-shadow: 0 0 0 1px var(--ring), 0 0 0 5px var(--halo), 0 8px 26px rgba(0, 0, 0, .35);
+        transition: box-shadow .2s ease; }
+@media (hover: hover) { .pill:hover { box-shadow: 0 0 0 1.5px var(--pill-accent), 0 0 0 5px var(--halo), 0 8px 26px rgba(0, 0, 0, .35); } }
+.pill:focus-visible { outline: 2px solid var(--pill-accent); outline-offset: 4px; }
+.mark { width: 23px; height: 23px; flex: none; color: var(--pill-accent); }
+.name { display: block; overflow: hidden; white-space: nowrap; max-width: 0; margin-left: 0; padding-right: 0; opacity: 0;
+        transition: max-width .55s cubic-bezier(.65, 0, .35, 1), margin .55s cubic-bezier(.65, 0, .35, 1),
+                    padding .55s cubic-bezier(.65, 0, .35, 1), opacity .25s ease; }
+.sub { font-weight: 400; color: var(--pill-muted); }
+/* open on hover only where there is a real pointer: a phone keeps :hover on the last tapped element */
+@media (hover: hover) and (pointer: fine) {
+.pill:hover .name {
+  max-width: var(--w, 10rem); margin-left: 9px; padding-right: 5px; opacity: 1;
+  transition: max-width .6s cubic-bezier(.16, 1, .3, 1), margin .6s cubic-bezier(.16, 1, .3, 1),
+              padding .6s cubic-bezier(.16, 1, .3, 1), opacity .3s ease .1s; }
+}
+.pill:focus-visible .name {
+  max-width: var(--w, 10rem); margin-left: 9px; padding-right: 5px; opacity: 1;
+  transition: max-width .6s cubic-bezier(.16, 1, .3, 1), margin .6s cubic-bezier(.16, 1, .3, 1),
+              padding .6s cubic-bezier(.16, 1, .3, 1), opacity .3s ease .1s; }
+/* on load: open with an expo ease-out (fast start, long soft landing), hold, close with ease-in-out;
+   the mark turns by 60 degrees (the hexagram looks the same afterwards) while the pill opens */
+:host([data-mode="dock"]) .name { animation: jl-open 3.6s .45s both, jl-text 3.6s .45s both; }
+:host([data-mode="dock"]) .mark { animation: jl-turn 3.6s .45s both; }
+@keyframes jl-open {
+  0%   { max-width: 0; margin-left: 0; padding-right: 0; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  22%  { max-width: var(--w, 10rem); margin-left: 9px; padding-right: 5px; }
+  76%  { max-width: var(--w, 10rem); margin-left: 9px; padding-right: 5px; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  95%, 100% { max-width: 0; margin-left: 0; padding-right: 0; }
+}
+@keyframes jl-text {
+  0%, 7% { opacity: 0; animation-timing-function: ease-out; }
+  20%, 72% { opacity: 1; animation-timing-function: ease-in; }
+  84%, 100% { opacity: 0; }
+}
+@keyframes jl-turn {
+  0%   { transform: rotate(0); animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  26%, 100% { transform: rotate(60deg); }
+}
+/* hover after the animation: the transitions above take over */
+:host([data-played]) .name, :host([data-played]) .mark { animation: none; }
+:host([data-played]) .mark { transform: rotate(60deg); }
+@media (prefers-reduced-motion: reduce) {
+  :host([data-mode="dock"]) .name, :host([data-mode="dock"]) .mark { animation: none; transition: none; }
+  .name { max-width: none; margin-left: 9px; padding-right: 5px; opacity: 1; }   /* always open */
+}
+
+/* ---- the menu: the same everywhere, opened from the bar (narrow screens) or from the dock ---- */
+.overlay { position: fixed; inset: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: flex-end;
+           padding: 68px 16px 16px; background: var(--shade); }
+.overlay[hidden] { display: none; }
+:host([data-mode="dock"]) .overlay { padding: 72px 16px 16px; }
+.sheet { width: min(46rem, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+         padding: 14px 20px 14px; border-radius: 14px; background: var(--sheet, var(--panel)); color: var(--fg);
+         -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+         box-shadow: 0 18px 60px rgba(0, 0, 0, .35), 0 0 0 1px var(--line); animation: in .18s ease-out; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-home { font-size: 17px; }
+.sheet-home b { font-weight: 700; }
+.close { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center;
+         color: var(--muted); font-size: 16px; }
+.close:hover { background: var(--hover); color: var(--fg); }
+.close:focus-visible { outline: 2px solid var(--accent); }
+.here { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+.here b { color: var(--fg); font-weight: 600; }
+.here a { color: var(--accent); }
+.groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 6px; }
+.sheet h2 { margin: 14px 0 1px; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hint { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.it { display: block; padding: 7px 10px; margin: 0 -10px; border-radius: 8px; }
+.it:hover, .it:focus-visible { background: var(--hover); outline: none; }
+.it b { display: block; font-weight: 600; }
+.it span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px;
+           font-size: 13px; line-height: 1.35; color: var(--muted); }
+.it[aria-current] { box-shadow: inset 3px 0 0 var(--accent); background: var(--hover); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.row a { padding: 6px 13px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; }
+.row a:hover { background: var(--hover); }
+.sheet-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; padding-top: 10px;
+              border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.sheet-foot a, .sheet-foot .link { color: var(--muted); }
+.sheet-foot a:hover, .sheet-foot .link:hover { color: var(--fg); }
+@media (max-width: 600px) {
+  .overlay, :host([data-mode="dock"]) .overlay { padding: 8px; }
+  .groups { grid-template-columns: 1fr; }
+  .sheet { padding: 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+/* while the menu is open on a phone, it covers the pill (the menu has its own close button) */
+@media (max-width: 600px) {
+  :host([data-open]) .pill { visibility: hidden; }
+}

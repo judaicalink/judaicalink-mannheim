@@ -1,2 +1,4 @@
-{{- /* only the bar: included by nginx into showcase pages (SSI) */ -}}
-{{ partial "header.html" . }}
+{{- /* only the bar or the dock: included by nginx into showcase pages (SSI) */ -}}
+{{ partial "bar.html" (dict "mode" (.Params.mode | default "top")) }}
+<link rel="stylesheet" href="/kit/1/feedback.css">
+<script src="/kit/1/feedback.js" defer></script>

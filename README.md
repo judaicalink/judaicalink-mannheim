@@ -152,9 +152,12 @@ only while a deployment is prepared: `limactl stop mannheim` afterwards (Lima do
 ## The platform bar and the kit
 
 nginx puts the platform bar into every HTML page that contains the line
-`<!--# include virtual="/kit/1/header.html" -->` (server-side includes, SSI): no JavaScript, no delay, and search
-engines see the links. The bar is built by Hugo from `site/layouts/partials/header.html` and the registry, so a new
-showcase appears in every bar with the next site build. Outside the platform the line is an HTML comment.
+`<!--# include virtual="/kit/1/header.html" -->` (server-side includes, SSI): no delay, and search
+engines see the links. Editions include `/kit/1/dock.html` instead: a round button in the top right corner that opens
+the same menu (decision 0011). Both are built by Hugo from `site/layouts/partials/bar.html` and the registry, so a new
+showcase appears in every menu with the next site build; the bar lives in a shadow root (`<jl-bar>`, styles in
+`/kit/1/bar.css`, behaviour in `/kit/1/bar.js`), and a page may only set `--jl-bar-bg`, `--jl-bar-fg`,
+`--jl-bar-accent` and `--jl-bar-line`. Outside the platform the line is an HTML comment.
 The bar has a **Feedback** button (decision 0008): `/kit/1/feedback.js` opens a panel that prepares an issue in
 judaicalink-data from the resource of the page and the text the visitor selects; showcases can mark elements with
 `data-jl-iri` to name the resource of their content.
@@ -163,7 +166,7 @@ compatible changes; a breaking change becomes `/kit/2/`.
 
 ## Showcases
 
-A showcase is its own repository. It is entered in `site/data/showcases.toml` (path, title, description; `port`
+A showcase is its own repository. It is entered in `site/data/showcases.toml` (path, kind, title, description; `port`
 if it has a server; optionally repository and publication), then on the VM:
 `sudo python3 host/nginx/showcases.py && sudo nginx -t && sudo systemctl reload nginx`, and the site is rebuilt.
 

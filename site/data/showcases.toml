@@ -2,6 +2,8 @@
 # (host/nginx/showcases.py). One entry per showcase; each has its own repository (see README.md).
 #
 #   path         the URL path, https://mannheim.judaicalink.org/<path>/ (stable: publications cite it)
+#   kind         edition (a preserved source: static pages in its own design, the dock instead of the bar) or
+#                showcase (a view of JudaicaLink, an application or a demonstrator, with the bar)
 #   title, description
 #   port         only for a showcase with a server: its container listens on 127.0.0.1:<port> (8100-8999)
 #   repository   optional, where its source is
@@ -11,6 +13,7 @@
 
 [[showcase]]
 path = "compact-memory"
+kind = "showcase"
 title = "Compact Memory"
 description = "The Jewish periodicals of Compact Memory: full-text search over 846,500 pages, and search by the people, places and works they mention, through the knowledge graph."
 port = 8110
@@ -20,6 +23,7 @@ resolve = "/compact-memory/resolve?iri={iri}"
 
 [[showcase]]
 path = "haskala"
+kind = "edition"
 title = "Library of Haskala"
 description = "The books, authors and printers of the Jewish Enlightenment, as collected in the Library of Haskala (2004–2015), with search."
 repository = "https://github.com/judaicalink/jlma-haskala"
@@ -28,6 +32,7 @@ resolve = "/haskala/resolve/?iri={iri}"
 
 [[showcase]]
 path = "atlas"
+kind = "showcase"
 title = "Atlas"
 description = "The people, organisations and publications of JudaicaLink on a map, filtered by time and area, with the family, friendship, professional and other connections between them."
 repository = "https://github.com/judaicalink/jlma-atlas"
@@ -35,6 +40,7 @@ resolve = "/atlas/?iri={iri}"
 
 [[showcase]]
 path = "footprints"
+kind = "showcase"
 title = "Footprints"
 description = "Where Jewish books were printed and where their copies went: owners, sellers, censors and libraries on a map through time, from the data of Footprints: Jewish Books Through Time and Place."
 repository = "https://github.com/judaicalink/jlma-footprints"
@@ -43,6 +49,16 @@ resolve = "/footprints/?iri={iri}"
 
 [[showcase]]
 path = "occupations"
+kind = "showcase"
 title = "Occupations"
 description = "The occupations of the GND as an ICE-Map: a treemap of the hierarchy, coloured by how often each occupation occurs among the persons of JudaicaLink, compared to the structure alone and to the whole GND."
 repository = "https://github.com/judaicalink/jlma-occupations"
+
+[[showcase]]
+path = "rujen"
+kind = "edition"
+title = "Encyclopedia of Russian Jewry"
+description = "The Russian Jewish Encyclopedia as published on rujen.ru: 15,730 articles on people and places, in Russian with English and German translations, on maps and with the archived pages."
+repository = "https://github.com/judaicalink/jlma-rujen"
+datasets = ["rujen", "rujen-translation"]
+resolve = "/rujen/resolve/?iri={iri}"

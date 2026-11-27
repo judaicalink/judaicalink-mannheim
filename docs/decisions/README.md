@@ -15,3 +15,4 @@ generation, dumps, entity pages) are in [judaicalink-data](https://github.com/ju
 | [0008](0008-feedback.md) | Feedback on the data: a button in the platform bar opens a panel (explanation, selected text, resource of the page) that prepares an issue in judaicalink-data or gives the text to copy | 2026-10-26 |
 | [0009](0009-prepare-on-bee-copy-state.md) | New data is loaded and checked on the test VM on bee; `host/copy-state.sh` copies the state (database, Solr, generated pages, store, showcase data) to mannheim | 2026-10-26 |
 | [0010](0010-haskala-library-net.md) | haskala-library.net and www.haskala-library.net redirect (301) to the old path below `/haskala/`; a certificate of their own | 2026-11-03 |
+| [0011](0011-editions-and-showcases.md) | Editions (preserved sources, fully static, own design, the dock, a download) and showcases (views of JudaicaLink, the bar); the bar in a shadow root | 2026-11-27 |

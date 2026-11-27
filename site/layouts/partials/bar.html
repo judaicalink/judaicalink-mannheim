@@ -1,0 +1,65 @@
+{{- /* The platform bar (kit 1) in a declarative shadow root, so that the page's styles do not reach it and its styles
+   do not reach the page; the page may set --jl-bar-bg, --jl-bar-fg, --jl-bar-accent, --jl-bar-line (the only way in).
+   mode "top": a bar above the page (the platform and its showcases); mode "dock": a pill in a corner (editions).
+   Both open the same menu. */ -}}
+{{- $mode := .mode -}}
+{{- $all := site.Data.showcases.showcase -}}
+<jl-bar data-mode="{{ $mode }}">
+<template shadowrootmode="open">
+<style>{{ readFile "static/kit/1/bar.css" | safeCSS }}</style>
+{{- if eq $mode "top" }}
+<header class="bar" part="bar">
+  <a class="brand" href="/"><img src="/kit/1/judaicalink.png" alt="JudaicaLink" width="100" height="40"><span>Mannheim</span></a>
+  <nav class="nav" aria-label="JudaicaLink Mannheim">
+    <details class="dd"><summary>Editions</summary><div class="dd-panel">
+      {{- range where $all "kind" "edition" }}<a href="/{{ .path }}/">{{ .title }}</a>{{ end }}</div></details>
+    <details class="dd"><summary>Showcases</summary><div class="dd-panel">
+      {{- range where $all "kind" "showcase" }}<a href="/{{ .path }}/">{{ .title }}</a>{{ end }}
+      <a href="/showcases/" class="all">All editions and showcases</a></div></details>
+    <a href="/search/">Search</a>
+    <a href="/dashboard/">Dashboard</a>
+    <a href="/sparql/">SPARQL</a>
+    <a href="/about/data/">Data</a>
+    <a href="{{ site.Params.web }}">Project</a>
+    <button type="button" class="link" data-feedback>Feedback</button>
+    <a class="production" href="{{ site.Params.production }}">Production: FID Jewish Studies</a>
+  </nav>
+  <button type="button" class="menu-button" data-open aria-haspopup="dialog">Menu</button>
+</header>
+{{- else }}
+<button type="button" class="pill" data-open aria-haspopup="dialog" aria-label="JudaicaLink Editions: menu">
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.6 20.1 16.7H3.9Z"/><path d="M12 21.4 3.9 7.3h16.2Z"/></g><g fill="currentColor"><circle cx="12" cy="2.6" r="1.9"/><circle cx="20.1" cy="16.7" r="1.9"/><circle cx="3.9" cy="16.7" r="1.9"/><circle cx="12" cy="21.4" r="1.9"/><circle cx="3.9" cy="7.3" r="1.9"/><circle cx="20.1" cy="7.3" r="1.9"/><path d="M12 8.3l3.2 1.85v3.7L12 15.7l-3.2-1.85v-3.7Z"/></g></svg>
+  <span class="name">JudaicaLink <span class="sub">Editions</span></span>
+</button>
+{{- end }}
+<div class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="JudaicaLink Mannheim">
+    <div class="sheet-head">
+      <a class="sheet-home" href="/">JudaicaLink <b>Mannheim</b></a>
+      <button type="button" class="close" data-close aria-label="Close">✕</button>
+    </div>
+    <p class="here" hidden>You are in <b class="here-title"></b> · <a class="here-about" href="#">About</a></p>
+    <div class="groups">
+      <section><h2>Editions</h2><p class="hint">Preserved sources, each in its own design</p>
+        {{- range where $all "kind" "edition" }}
+        <a class="it" href="/{{ .path }}/" data-path="{{ .path }}" data-title="{{ .title }}"><b>{{ .title }}</b><span>{{ .description }}</span></a>
+        {{- end }}</section>
+      <section><h2>Showcases</h2><p class="hint">Views across the data of JudaicaLink</p>
+        {{- range where $all "kind" "showcase" }}
+        <a class="it" href="/{{ .path }}/" data-path="{{ .path }}" data-title="{{ .title }}"><b>{{ .title }}</b><span>{{ .description }}</span></a>
+        {{- end }}</section>
+    </div>
+    <section class="graph"><h2>The knowledge graph</h2>
+      <div class="row"><a href="/search/">Search</a><a href="/dashboard/">Dashboard</a><a href="/sparql/">SPARQL</a><a href="/about/data/">Data</a><a href="/datasets/">Datasets</a></div>
+    </section>
+    <div class="sheet-foot">
+      <a href="{{ site.Params.web }}">Project</a>
+      <button type="button" class="link" data-feedback>Feedback</button>
+      <a class="production" href="{{ site.Params.production }}">Production: FID Jewish Studies</a>
+    </div>
+  </div>
+</div>
+</template>
+<button type="button" data-jl-feedback hidden></button>
+</jl-bar>
+<script src="/kit/1/bar.js" defer></script>
