@@ -121,6 +121,23 @@ Then the static showcases and the site with `host/deploy.sh`, as for any change,
 
 Built here and copied, like web.judaicalink.org: `host/deploy.sh <ssh-host> site`.
 
+## Updating the platform on mannheim
+
+The checkout `/data/mannheim/src/judaicalink-mannheim` on mannheim has no access to GitHub: it is updated from a
+working copy by rsync (with `.git`, so that `git status` there shows the commit), not by `git pull`. From bee, with
+the agent (`ssh -A bee`; the host is `eckert@141.19.143.18`, there is no alias for it on bee):
+
+```sh
+C="ssh -o ControlMaster=auto -o ControlPath=/tmp/cm-%r@%h -o ControlPersist=600"   # bee limits new connections
+rsync -a --delete --exclude services/.env --exclude site/public -e "$C" \
+  ~/judaicalink/judaicalink-mannheim/ eckert@141.19.143.18:/data/mannheim/src/judaicalink-mannheim/
+$C eckert@141.19.143.18 'cd /data/mannheim/src/judaicalink-mannheim && sudo python3 host/nginx/showcases.py &&
+  sudo nginx -t && sudo systemctl reload nginx'     # when the registry changed
+host/deploy.sh eckert@141.19.143.18 site          # and the static showcases, as on the test VM (own connections)
+```
+
+Run `rsync` with `--dry-run -i` first: it should list exactly the files of the new commits.
+
 ## Local test VM
 
 A VM on the Mac, set up exactly like the real one (Lima, Ubuntu Server 26.04 LTS, self-signed certificate):
