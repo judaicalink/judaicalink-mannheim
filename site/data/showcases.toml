@@ -58,7 +58,7 @@ repository = "https://github.com/judaicalink/jlma-occupations"
 path = "rujen"
 kind = "edition"
 title = "Encyclopedia of Russian Jewry"
-description = "The Russian Jewish Encyclopedia as published on rujen.ru: 15,730 articles on people and places, in Russian with English and German translations, on maps and with the archived pages."
+description = "The Russian Jewish Encyclopedia as published on rujen.ru: 15,730 articles on people and places, in Russian with an English translation, on maps and with the archived pages."
 repository = "https://github.com/judaicalink/jlma-rujen"
 datasets = ["rujen", "rujen-translation"]
 resolve = "/rujen/resolve/?iri={iri}"
