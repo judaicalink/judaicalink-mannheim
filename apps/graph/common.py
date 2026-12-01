@@ -109,10 +109,8 @@ def registry():
 
 
 def data_state(start, end):
-    """The data state of a version as shown (judaicalink-data decision 0054): one date, or for an interval only its
-    years, "start – end" (one year if both are in the same year)."""
-    if start == end:
-        return start
+    """The data state of a version as shown (judaicalink-data decision 0054): its years only, "start – end", or one
+    year if both are in the same year."""
     a, b = start[:4], end[:4]
     return a if a == b else f"{a} – {b}"
 
