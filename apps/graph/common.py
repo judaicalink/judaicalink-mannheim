@@ -108,6 +108,11 @@ def registry():
         return []
 
 
+def data_state(start, end):
+    """The data state of a version as shown: one date, or "start – end" (judaicalink-data decision 0054)."""
+    return start if start == end else f"{start} – {end}"
+
+
 def generated(name, default=None):
     try:
         return json.loads((GENERATED / name).read_text(encoding="utf-8"))

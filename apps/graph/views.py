@@ -4,7 +4,7 @@ import re
 import urllib.parse
 
 import sparql
-from common import (DATA, DS, FRANKFURT, ONTO, PREFIXES, RDF_TYPE, esc, href, local, qname, labels,
+from common import (DATA, DS, FRANKFURT, ONTO, PREFIXES, RDF_TYPE, data_state, esc, href, local, qname, labels,
                     dataset_of_graph, generated, registry, query_link, page)
 
 JL = ONTO
@@ -367,8 +367,9 @@ def resource(path, accept):
 def datasets_index():
     rows = sparql.select(f"""PREFIX dcterms: <http://purl.org/dc/terms/> PREFIX void: <http://rdfs.org/ns/void#>
         PREFIX dcat: <http://www.w3.org/ns/dcat#>
-        SELECT ?d ?title ?version ?triples WHERE {{ GRAPH ?m {{ ?v dcat:isVersionOf ?d .
+        SELECT ?d ?title ?version ?triples ?start ?end WHERE {{ GRAPH ?m {{ ?v dcat:isVersionOf ?d .
           OPTIONAL {{ ?v void:triples ?triples }} OPTIONAL {{ ?v dcat:version ?version }}
+          OPTIONAL {{ ?v <{JL}dataStateStart> ?start }} OPTIONAL {{ ?v <{JL}dataStateEnd> ?end }}
           OPTIONAL {{ ?d dcterms:title ?title }} }} FILTER(STRSTARTS(STR(?m), "{DS}")) }}""")
     seen = {}
     for r in rows:
@@ -380,12 +381,14 @@ def datasets_index():
         title = r["title"].value if "title" in r else slug
         n = int(r["triples"].value) if "triples" in r else 0
         items.append(f'<tr><td><a href="/datasets/{esc(slug)}">{esc(slug)}</a></td><td dir="auto">{esc(title)}</td>'
-                     f'<td>{esc(r["version"].value) if "version" in r else ""}</td><td class="num">{n:,}</td></tr>')
+                     f'<td>{esc(r["version"].value) if "version" in r else ""}</td>'
+                     f'<td>{esc(data_state(r["start"].value, r["end"].value)) if "start" in r and "end" in r else ""}</td>'
+                     f'<td class="num">{n:,}</td></tr>')
     body = (f'<h1>Datasets</h1><p class="jl-lead">The datasets loaded on this platform: the stable version of each, '
             f'one named graph per dataset. Full descriptions are in the '
             f'<a href="https://web.judaicalink.org/datasets/">catalogue on web.judaicalink.org</a>.</p>'
             f'<div class="jl-scroll"><table class="jl-table"><thead><tr><th>Dataset</th><th>Title</th><th>Version</th>'
-            f'<th class="num">Triples</th></tr></thead><tbody>{"".join(items)}</tbody></table></div>')
+            f'<th>Data state</th><th class="num">Triples</th></tr></thead><tbody>{"".join(items)}</tbody></table></div>')
     return Response(200, page("Datasets", body))
 
 
@@ -406,8 +409,13 @@ def dataset_page(slug, accept):
         subj.setdefault(r["s"].value, []).append((r["p"].value, r["o"]))
     title = next((o.value for s, trs in subj.items() for p, o in trs if p == PREFIXES["dcterms"] + "title"), slug)
     stats = (generated("graph-stats.json", {}) or {}).get("datasets", {}).get(slug, {})
+    version = next((s for s, trs in subj.items() for p, o in trs if p == PREFIXES["dcat"] + "isVersionOf"), None)
+    vf = {p: o.value for p, o in subj.get(version, [])}
+    state = (f'<p><b>Data state:</b> {esc(data_state(vf[JL + "dataStateStart"], vf[JL + "dataStateEnd"]))} '
+             f'<span class="jl-meta">(the dates of the sources version {esc(vf.get(PREFIXES["dcat"] + "version", ""))} '
+             f'rests on)</span></p>') if JL + "dataStateStart" in vf and JL + "dataStateEnd" in vf else ""
     body = [f'<p class="jl-meta"><a href="/datasets/">Datasets</a></p><h1 dir="auto">{esc(title)}</h1>',
-            f'<p class="jl-lead"><code>{esc(d)}</code></p>',
+            f'<p class="jl-lead"><code>{esc(d)}</code></p>', state,
             f'<p><a class="jl-button" href="/search/?ds={esc(slug)}">Search this dataset</a> '
             f'<a href="https://web.judaicalink.org/datasets/{esc(slug)}/">In the catalogue</a> · '
             f'<a href="{esc(query_link(f"SELECT ?s ?p ?o WHERE {{ GRAPH <{d}> {{ ?s ?p ?o }} }} LIMIT 100"))}">Query</a></p>']

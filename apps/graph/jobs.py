@@ -18,7 +18,7 @@ from pathlib import Path
 
 import sparql
 import solr
-from common import DATA, DS, ONTO, PREFIXES, RDF_TYPE, GENERATED, dataset_of_graph, local
+from common import DATA, DS, ONTO, PREFIXES, RDF_TYPE, GENERATED, data_state, dataset_of_graph, local
 
 JL = ONTO
 SKOS, RDFS, FOAF, DCT, OWL = (PREFIXES[p] for p in ("skos", "rdfs", "foaf", "dcterms", "owl"))
@@ -46,9 +46,11 @@ def stats():
     log("dataset descriptions")
     meta = sparql.select("""PREFIX dcterms: <http://purl.org/dc/terms/> PREFIX dcat: <http://www.w3.org/ns/dcat#>
         PREFIX void: <http://rdfs.org/ns/void#>
-        SELECT ?m ?d ?title ?version ?issued ?stated WHERE { GRAPH ?m { ?v dcat:isVersionOf ?d .
+        PREFIX jl: <http://data.judaicalink.org/ontology/>
+        SELECT ?m ?d ?title ?version ?issued ?stated ?start ?end WHERE { GRAPH ?m { ?v dcat:isVersionOf ?d .
           OPTIONAL { ?d dcterms:title ?title } OPTIONAL { ?v dcat:version ?version }
-          OPTIONAL { ?v dcterms:issued ?issued } OPTIONAL { ?v void:triples ?stated } } }""", timeout=3600)
+          OPTIONAL { ?v dcterms:issued ?issued } OPTIONAL { ?v void:triples ?stated }
+          OPTIONAL { ?v jl:dataStateStart ?start } OPTIONAL { ?v jl:dataStateEnd ?end } } }""", timeout=3600)
     datasets = {}
     for r in meta:
         if not r["m"].value.endswith("/meta"):
@@ -60,6 +62,8 @@ def stats():
                 d[k] = r[k].value
         if "stated" in r:
             d["stated_triples"] = int(r["stated"].value)
+        if "start" in r and "end" in r:   # the data state of the version (judaicalink-data decision 0054)
+            d["data_state"] = data_state(r["start"].value, r["end"].value)
     for g, n in graphs.items():
         if g.startswith(DS) and not g.endswith("/meta"):
             datasets.setdefault(dataset_of_graph(g), {"title": dataset_of_graph(g)})["triples"] = n

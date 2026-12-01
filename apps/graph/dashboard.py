@@ -161,11 +161,12 @@ def build():
         cov = len(prov.get(slug, set()))
         rows.append(f'<tr><td><a href="/datasets/{esc(slug)}">{esc(slug)}</a><div class="jl-meta" dir="auto">{esc(info.get("title", ""))}</div></td>'
                     f'<td>{esc(", ".join(kinds.get(slug, [])))}</td><td>{esc(info.get("version", ""))}</td>'
+                    f'<td>{esc(info.get("data_state", ""))}</td>'
                     f'<td class="num">{info.get("triples", 0):,}</td><td>{esc(main)}</td>'
                     f'<td class="num">{num(ep["records"]) if ep else ""}</td>'
                     f'<td class="num">{cov}/{len(PROV)}</td></tr>')
     ds_table = (f'<div class="jl-scroll"><table class="jl-table"><thead><tr><th>Dataset</th><th>Kind</th><th>Version</th>'
-                f'<th class="num">Triples</th><th>Main classes</th><th class="num">Records on entity pages</th>'
+                f'<th>Data state</th><th class="num">Triples</th><th>Main classes</th><th class="num">Records on entity pages</th>'
                 f'<th class="num">Provenance</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
     prov_rows = []
