@@ -1,7 +1,8 @@
 baseURL = "https://mannheim.judaicalink.org/"
 languageCode = "en"
 title = "JudaicaLink Mannheim"
-disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
+disableKinds = ["taxonomy", "term", "RSS"]
+enableRobotsTXT = true
 
 [params]
 web = "https://web.judaicalink.org/"

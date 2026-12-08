@@ -42,6 +42,9 @@ the ontology (`data.judaicalink.org/ontology/birthDate` ends on a 404 page of th
   gets compatible changes; a breaking change becomes kit 2.
 - The resource views point search engines to the page of the same IRI in Frankfurt (`<link rel="canonical">`), so
   that searches lead to production; showcases are indexed as themselves.
+- `/sitemap.xml` (made by the Hugo site, named in `/robots.txt`) lists the pages of the site, the dashboard and the
+  entry page of every showcase from the registry; it leaves out the resource views and dataset pages, as their
+  canonical pages are in production (added 2026-12-08).
 
 ### Ontology terms (proposed)
 

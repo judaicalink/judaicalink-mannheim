@@ -1,0 +1,15 @@
+{{- /* The sitemap: the pages of this site, the dashboard and the entry page of every showcase (site/data/showcases.toml).
+       The resource views (/data/, /datasets/, /ontology/) are left out: their canonical pages are in production (decision 0002). */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{{- /* sections without a content file (/about/, /kit/) have no page */ -}}
+{{- range sort site.Pages "RelPermalink" }}
+  {{- if and (or .File (eq .Kind "page")) (ne .Params.layout "fragment") }}
+  <url><loc>{{ .Permalink }}</loc></url>
+  {{- end }}
+{{- end }}
+  <url><loc>{{ absURL "dashboard/" }}</loc></url>
+{{- range site.Data.showcases.showcase }}
+  <url><loc>{{ absURL (printf "%s/" .path) }}</loc></url>
+{{- end }}
+</urlset>
