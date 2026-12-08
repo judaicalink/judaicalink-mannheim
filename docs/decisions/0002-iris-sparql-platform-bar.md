@@ -45,6 +45,9 @@ the ontology (`data.judaicalink.org/ontology/birthDate` ends on a 404 page of th
 - `/sitemap.xml` (made by the Hugo site, named in `/robots.txt`) lists the pages of the site, the dashboard and the
   entry page of every showcase from the registry; it leaves out the resource views and dataset pages, as their
   canonical pages are in production (added 2026-12-08).
+- `/robots.txt` turns away the crawlers that collect training data for AI models (GPTBot, ClaudeBot, CCBot,
+  Google-Extended and others, listed there); search engines and assistants fetching a page for a user are allowed.
+  web.judaicalink.org has the same file (2026-12-08).
 
 ### Ontology terms (proposed)
 
